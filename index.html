@@ -232,7 +232,7 @@ footer{text-align:center;color:#777;padding:25px}
 
 <script>
 const SCRIPT_URL =
-  "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL";
+  "https://script.google.com/macros/s/AKfycbwEycdQdS_krwC8ueak1_pMIy-RBefNucaVxwumMwXW7OCGYZh-_oxTHDlfTcbnxKrE/exec";
 
 const quantityInput = document.getElementById("quantity");
 const totalElement = document.getElementById("total");
@@ -257,12 +257,6 @@ updateTotal();
 form.addEventListener("submit", async function(event){
   event.preventDefault();
 
-  if(SCRIPT_URL.includes("PASTE_YOUR")){
-    message.textContent =
-      "خاصك تزيدي رابط Google Apps Script أولاً.";
-    return;
-  }
-
   const quantity = Number(quantityInput.value);
   const total_amount = calculateTotal(quantity);
 
@@ -282,28 +276,31 @@ form.addEventListener("submit", async function(event){
   message.textContent = "";
 
   try {
-    await fetch(SCRIPT_URL, {
+    const response = await fetch(SCRIPT_URL, {
       method: "POST",
-      mode: "no-cors",
       headers: {
         "Content-Type": "text/plain;charset=utf-8"
       },
       body: JSON.stringify(order)
     });
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+      throw new Error("لم يؤكد الخادم حفظ الطلب.");
+    }
 
     message.textContent =
-      "تم إرسال الطلب. غادي يتم التواصل معك لتأكيد المعلومات.";
-
+      "تم تأكيد حفظ الطلب بنجاح. غادي يتم التواصل معك لتأكيد المعلومات.";
     form.reset();
     updateTotal();
 
   } catch(error) {
     message.textContent =
-      "وقع مشكل فالإرسال. عاودي المحاولة من فضلك.";
+      "تعذر تأكيد حفظ الطلب. المرجو المحاولة مرة أخرى أو التواصل معنا.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "تأكيد الطلب";
   }
-
-  button.disabled = false;
-  button.textContent = "تأكيد الطلب";
 });
 </script>
 
